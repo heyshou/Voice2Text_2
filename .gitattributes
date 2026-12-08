@@ -1,0 +1,26 @@
+* text=auto
+
+# Windows 脚本必须保持 CRLF，否则 cmd.exe / Windows PowerShell 5.1 可能解析异常
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+
+# 源码与文档统一 LF
+*.py text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.txt text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# 二进制资源
+*.ico binary
+*.png binary
+*.jpg binary
+*.onnx binary

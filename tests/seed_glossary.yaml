@@ -1,0 +1,94 @@
+# Voice2Text_2 默认种子词库（仅用于测试夹具；运行时的个人词典在 config/glossary.yaml）
+# hotwords: 注入本地 STT 引擎的提示词/热词（提升中英混说召回率）
+# replacements: 确定性纠错规则（按顺序匹配，case_insensitive 控制英文大小写）
+
+hotwords:
+  - Orca
+  - Codex
+  - Antigravity
+  - Gemini
+  - Unity
+  - UWB
+  - LD600
+  - LD600-I
+  - Anchor
+  - pywebview
+  - worktree
+  - git diff
+  - Spec
+  - Stage 1
+  - Stage 2
+  - Reviewer
+  - Design Tokens
+  - GitHub
+  - PowerShell
+  - TypeScript
+  - FastAPI
+  - pytest
+  - WebSocket
+  - JSON Schema
+  - SQLite
+  - pull request
+  - continuous integration
+  - Faster-Whisper
+  - PyTorch
+  - ONNX Runtime
+  - Hugging Face
+  - LoRA
+  - 向量检索
+  - 检索增强生成
+  - 语音活动检测
+  - 大语言模型
+  - Windows Terminal
+  - WebView2
+  - WinUI
+  - 系统托盘
+  - 全局热键
+  - 剪贴板
+  - Unity Hub
+  - ScriptableObject
+  - GameObject
+  - MonoBehaviour
+  - Addressables
+  - Universal Render Pipeline
+  - 预制体
+  - 快速傅里叶变换
+  - 功率谱密度
+  - 短时傅里叶变换
+  - 卡尔曼滤波
+  - 扩展卡尔曼滤波
+  - 传感器融合
+  - 惯性导航
+  - 采样频率
+  - 信噪比
+  - 消融实验
+  - 置信区间
+  - 同行评审
+  - LaTeX
+  - BibTeX
+
+replacements:
+  - wrong: ["奥卡", "欧卡", "偶卡", "喔卡"]
+    right: "Orca"
+    case_insensitive: true
+  - wrong: ["科德克斯", "考德克斯", "抠德克斯", "codex", "codedex"]
+    right: "Codex"
+    case_insensitive: true
+  - wrong: ["反重力", "安提格拉维蒂", "antigravity"]
+    right: "Antigravity"
+    case_insensitive: true
+  - wrong: ["优大步留比", "优W比", "u w b", "uwb"]
+    right: "UWB"
+    case_insensitive: true
+  - wrong: ["LD 600", "ld600", "老弟600"]
+    right: "LD600"
+    case_insensitive: true
+  - wrong: ["锚点Anchor", "安克", "anchor"]
+    right: "Anchor"
+    case_insensitive: false
+  - wrong: ["工作树", "work tree"]
+    right: "worktree"
+    case_insensitive: true
+  - wrong: ["git 迪夫", "get diff"]
+    right: "git diff"
+    case_insensitive: true

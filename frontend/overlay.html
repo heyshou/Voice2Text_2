@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice2Text_2 悬浮录音胶囊</title>
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/overlay.css">
+</head>
+<body>
+  <main class="overlay-stage" aria-live="polite" aria-atomic="true">
+    <div id="capsule" class="capsule" data-status="idle" role="status">
+      <!-- 1. Recording -->
+      <div class="capsule-view view-recording">
+        <span class="rec-dot-wrap" aria-hidden="true">
+          <span class="rec-dot-pulse"></span>
+          <span class="rec-dot"></span>
+        </span>
+        <div id="waveform" class="waveform" aria-hidden="true">
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+        </div>
+        <span id="rec-timer" class="rec-timer tabular-nums">00.0s</span>
+      </div>
+
+      <!-- 2. Transcribing -->
+      <div class="capsule-view view-transcribing">
+        <span class="spinner-ring" aria-hidden="true"></span>
+        <span class="transcribing-text">离线识别中…</span>
+      </div>
+
+      <!-- 3. Pasted -->
+      <div class="capsule-view view-pasted">
+        <span class="status-icon ok" aria-hidden="true">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+            <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="pasted-body">
+          <div class="pasted-header">
+            <span id="pasted-text" class="pasted-text">已无损上屏</span>
+          </div>
+          <div id="pasted-chips" class="pasted-chips"></div>
+        </div>
+      </div>
+
+      <!-- 4. Error -->
+      <div class="capsule-view view-error">
+        <span class="status-icon err" aria-hidden="true">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+            <path d="M8 4.5V8.5M8 11.5H8.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="error-body">
+          <span id="error-msg" class="error-msg">语音输入异常</span>
+          <span id="error-code" class="error-code"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mock-only idle hint -->
+  <div class="mock-idle-hint">当前为 idle 待机态（胶囊已静默收起），请点击下方按钮预览各状态</div>
+
+  <!-- Mock-only minimal preview toolbar (hidden in live backend mode) -->
+  <nav id="mock-dock" class="mock-dock" aria-label="Mock 状态预览条">
+    <span class="mock-badge">MOCK</span>
+    <button type="button" class="mock-btn" data-mock-state="idle">待机</button>
+    <button type="button" class="mock-btn" data-mock-state="recording">录音中</button>
+    <button type="button" class="mock-btn" data-mock-state="transcribing">识别中</button>
+    <button type="button" class="mock-btn" data-mock-state="pasted">已上屏</button>
+    <button type="button" class="mock-btn" data-mock-state="error_uipi">权限提示</button>
+    <button type="button" class="mock-btn" data-mock-state="error_model">模型缺失</button>
+    <span class="mock-divider" aria-hidden="true"></span>
+    <button type="button" class="mock-btn primary" id="mock-run-flow">演示全流程</button>
+    <button type="button" class="mock-btn" id="mock-toggle-bg" title="切换预览背景明暗">浅/深背景</button>
+  </nav>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/overlay.js"></script>
+</body>
+</html>

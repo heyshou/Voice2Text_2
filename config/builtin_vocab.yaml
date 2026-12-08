@@ -1,0 +1,250 @@
+# Curated for offline L1 correction. User entries live in glossary.yaml.
+# Reference: CapsWriter-Offline hotword guidance and alias examples
+# https://github.com/HaujetZhao/CapsWriter-Offline/blob/master/docs/热词功能如何使用.md
+# Reference: Rime Ice Chinese and English dictionaries
+# https://github.com/iDvel/rime-ice
+hotwords:
+  # AI / ML
+  - Transformer
+  - PyTorch
+  - TensorFlow
+  - LangChain
+  - Ollama
+  - Hugging Face
+  - DeepSeek
+  - OpenAI
+  - ChatGPT
+  - Claude
+  - Gemini
+  - Whisper
+  - SenseVoice
+  - LoRA
+  - RAG
+  - Agent
+  - Embedding
+  - Tokenizer
+  - Prompt
+  - LlamaIndex
+  - LangGraph
+  - ModelScope
+  - SafeTensors
+  - Faster-Whisper
+  - ONNX Runtime
+  - vLLM
+  - TensorRT
+  - Diffusers
+  - Stable Diffusion
+  - Sentence Transformers
+  - OpenVINO
+  - scikit-learn
+  - XGBoost
+  - LightGBM
+  - 大语言模型
+  - 自然语言处理
+  - 向量数据库
+  - 提示词
+  - 微调
+  - 知识图谱
+  - 注意力机制
+  - 上下文窗口
+  - 检索增强生成
+  - 向量检索
+  - 机器学习
+  - 深度学习
+  - 神经网络
+  - 分词器
+  - 语音识别
+  - 语音合成
+  - 语音活动检测
+  - 多模态
+  - 模型量化
+  - 知识蒸馏
+  - 强化学习
+  # Programming and infrastructure
+  - GitHub
+  - GitLab
+  - Docker
+  - Kubernetes
+  - FastAPI
+  - Node.js
+  - TypeScript
+  - JavaScript
+  - Python
+  - PowerShell
+  - Linux
+  - MySQL
+  - PostgreSQL
+  - Redis
+  - Nginx
+  - VS Code
+  - Markdown
+  - WebSocket
+  - GraphQL
+  - PyInstaller
+  - Pytest
+  - SQLite
+  - MongoDB
+  - MariaDB
+  - Elasticsearch
+  - RabbitMQ
+  - Kafka
+  - Jenkins
+  - Terraform
+  - Ansible
+  - Prometheus
+  - Grafana
+  - OpenTelemetry
+  - OpenAPI
+  - React Native
+  - Next.js
+  - Vue.js
+  - Webpack
+  - Electron
+  - WebView2
+  - pywebview
+  - NumPy
+  - SciPy
+  - OpenCV
+  - Jupyter
+  - Matplotlib
+  - Pydantic
+  - Starlette
+  - Uvicorn
+  - Rust
+  - Cargo
+  - Gradle
+  - Maven
+  - 负载均衡
+  - 微服务
+  - 高并发
+  - 分布式
+  - 容器化
+  - 依赖注入
+  - 热重载
+  - 单元测试
+  - 代码审查
+  - 持续集成
+  - 持续交付
+  - 版本控制
+  - 回归测试
+  - 集成测试
+  - 异步编程
+  - 编辑距离
+  - 接口文档
+  - 反向代理
+  - 消息队列
+  - 连接池
+  - 线程池
+  - 内存泄漏
+  - 语法高亮
+  - 正则表达式
+  # Game development / research / office
+  - Unity
+  - Unreal
+  - Blender
+  - NavMesh
+  - Shader
+  - Collider
+  - Raycast
+  - Quaternion
+  - Kalman
+  - MATLAB
+  - LaTeX
+  - BibTeX
+  - Simulink
+  - GameObject
+  - MonoBehaviour
+  - ScriptableObject
+  - Addressables
+  - DirectX
+  - OpenGL
+  - Vulkan
+  - PhysX
+  - Houdini
+  - Godot
+  - Cinemachine
+  - Windows Terminal
+  - PowerPoint
+  - LibreOffice
+  - OneNote
+  - SharePoint
+  - Zotero
+  - 卡尔曼滤波
+  - 扩展卡尔曼滤波
+  - 无迹卡尔曼滤波
+  - 粒子滤波
+  - 最小二乘
+  - 多径效应
+  - 信噪比
+  - 协方差
+  - 梯度下降
+  - 损失函数
+  - 傅里叶变换
+  - 功率谱密度
+  - 短时傅里叶变换
+  - 置信区间
+  - 显著性检验
+  - 同行评审
+  - 消融实验
+  - 传感器融合
+  - 惯性导航
+  - 状态估计
+  - 视觉里程计
+  - 点云配准
+  - 齐次坐标
+  - 四元数
+  - 逆向运动学
+  - 光线追踪
+  - 纹理映射
+  - 关键帧
+  - 碰撞检测
+  - 骨骼动画
+  - 蒙特卡洛
+  - 假设检验
+  - 交叉验证
+  - 方差分析
+  - 主成分分析
+  - 特征值
+  - 正交变换
+  - 采样频率
+  - 敏捷开发
+  - 生命周期
+  - 数字化转型
+  - 数据中台
+  - 商业智能
+  - 里程碑
+  - 复盘
+  - 项目管理
+  - 需求评审
+  - 甘特图
+  - 知识管理
+  - 会议纪要
+  - 数据透视表
+  - 电子表格
+  - 流程图
+  - 版本迭代
+replacements:
+  - wrong: ["克劳德","克劳得","Cloud"]
+    right: Claude
+    case_insensitive: false
+  - wrong: ["低普西克","迪普西克"]
+    right: DeepSeek
+    case_insensitive: false
+  - wrong: ["派托奇"]
+    right: PyTorch
+    case_insensitive: false
+  - wrong: ["道克"]
+    right: Docker
+    case_insensitive: false
+  - wrong: ["库伯内蒂斯"]
+    right: Kubernetes
+    case_insensitive: false
+  - wrong: ["杰米尼"]
+    right: Gemini
+    case_insensitive: false
+  - wrong: ["欧拉马","欧拉玛"]
+    right: Ollama
+    case_insensitive: false
+  - wrong: ["兰链"]
+    right: LangChain
+    case_insensitive: false

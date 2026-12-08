@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="mode-compact">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice2Text_2 — 离线专业语音输入</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181B'/%3E%3Cpath d='M9 14v4M13 10v12M17 7v18M21 11v10M25 14v4' stroke='%23FAFAFA' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/settings.css">
+</head>
+<body class="mode-compact" data-window-mode="compact">
+  <!-- ====================================================================
+       V9 560px Adaptive Zero-Scrollbar Voice Window (560 × 230+, resizable)
+       ==================================================================== -->
+  <main id="compact-stage" class="compact-stage" aria-label="Voice2Text_2 语音输入主窗">
+    <div id="compact-window" class="compact-window" data-status="idle">
+      <!-- Top Click-to-Record Bar -->
+      <div
+        id="compact-dock"
+        class="compact-dock"
+        data-status="idle"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+        aria-label="点击开始或停止语音输入"
+      >
+        <span class="compact-icon" aria-hidden="true">
+          <svg class="compact-svg compact-svg-mic" width="17" height="17" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="compact-svg compact-svg-stop" width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/>
+          </svg>
+          <span class="compact-spinner"></span>
+        </span>
+
+        <div class="compact-body">
+          <div class="compact-top-row">
+            <div class="compact-title-group">
+              <span id="compact-title" class="compact-title">点击说话</span>
+              <span id="compact-mode-pill" class="compact-mode-pill">停顿分段</span>
+              <span id="compact-engine-pill" class="compact-mode-pill">Paraformer · CPU</span>
+              <div class="compact-telemetry" aria-hidden="true">
+                <span id="compact-wave" class="compact-wave">
+                  <span class="compact-bar"></span>
+                  <span class="compact-bar"></span>
+                  <span class="compact-bar"></span>
+                  <span class="compact-bar"></span>
+                  <span class="compact-bar"></span>
+                  <span class="compact-bar"></span>
+                  <span class="compact-bar"></span>
+                </span>
+                <span id="compact-timer" class="compact-timer mono tabular-nums">00:00.0</span>
+              </div>
+            </div>
+            <div class="compact-corner-actions">
+              <button
+                type="button"
+                id="compact-pin-btn"
+                class="compact-icon-btn active"
+                aria-pressed="true"
+                aria-label="切换窗口置顶"
+                title="窗口置顶：开（点击切换）"
+              >
+                <svg class="compact-pin-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 17V22M8 3H16L15 9L18 12V14H6V12L9 9L8 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="compact-expand-btn"
+                class="compact-icon-btn"
+                aria-label="展开设置与专业术语词典"
+                title="展开设置与词典面板"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="compact-bottom-row" class="compact-bottom-row" hidden>
+            <span id="compact-status-line" class="compact-status-line"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Synced Transcript Pane (Zero Internal Scrollbars, Auto-Growing Height) -->
+      <section id="compact-transcript-pane" class="compact-transcript-pane" aria-label="转录文字实时展示区">
+        <div class="compact-transcript-bar">
+          <div class="compact-transcript-meta">
+            <span id="compact-transcript-label" class="compact-transcript-label">实时转录</span>
+            <span id="compact-source-badge" class="source-badge source-badge-compact" hidden></span>
+            <span id="compact-term-count-badge" class="compact-term-count-badge" hidden></span>
+          </div>
+          <div class="compact-transcript-actions">
+            <button
+              type="button"
+              id="compact-copy-btn"
+              class="compact-mini-btn"
+              hidden
+              aria-label="复制转录文字"
+              title="复制当前转录文字"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span>复制</span>
+            </button>
+            <button
+              type="button"
+              id="compact-add-term-btn"
+              class="compact-add-term-btn"
+              data-state="idle"
+              aria-label="将划选词原地改正或加入术语库"
+              title="划选下方文字可原地改正或存为术语，也可直接点击新增"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12 7v6M9 10h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span id="compact-add-term-label">+ 术语</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="compact-transcript-content"
+          class="compact-transcript-content is-empty"
+          aria-live="polite"
+        >点击上方录音条开始说话，转录文字将实时同步显示在此；鼠标划选任意词后点击右上角「+ 术语」，可原地改正错词或一键入库。</div>
+
+        <!-- V9 Single-Line Inline Term Save & Correction Bar -->
+        <div
+          id="compact-inline-editor"
+          class="compact-inline-editor"
+          hidden
+          role="region"
+          aria-label="原地改正并存为术语"
+        >
+          <div class="compact-inline-row">
+            <span id="compact-inline-orig" class="compact-inline-orig is-fallback" title="手动新增专业术语">
+              <span id="compact-inline-orig-prefix" class="compact-inline-orig-prefix" hidden>原词：</span>
+              <span id="compact-inline-orig-text" class="compact-inline-orig-text">新术语</span>
+            </span>
+            <input
+              type="text"
+              id="compact-inline-input"
+              class="compact-inline-input"
+              placeholder="输入正确术语…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="正确专业术语"
+            >
+            <div class="compact-inline-actions">
+              <button
+                type="button"
+                id="compact-inline-submit"
+                class="compact-inline-submit"
+                data-mode="save"
+              >保存术语</button>
+              <button
+                type="button"
+                id="compact-inline-cancel"
+                class="compact-inline-cancel"
+                aria-label="取消并收起编辑条"
+                title="取消 (Esc)"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="compact-inline-error" class="compact-inline-error" hidden role="alert"></div>
+        </div>
+
+        <div id="compact-height-cap-hint" class="compact-height-cap-hint" hidden>
+          <span>内容较长已达屏幕高度上限，可点击右上角 ⚙ 查看完整记录</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Shown ONLY in ?mock=1 on large desktop browser viewports -->
+    <div class="compact-mock-strip mock-only" aria-label="Mock 预览工具条">
+      <span id="compact-mock-meta" class="compact-mock-meta mono">MOCK · compact (560×230)</span>
+      <div class="compact-mock-actions">
+        <button type="button" id="compact-mock-long-btn" class="btn btn-sm btn-ghost">模拟长文本</button>
+        <button type="button" id="compact-mock-err-mic-btn" class="btn btn-sm btn-ghost">模拟麦报错</button>
+        <button type="button" id="compact-mock-err-win-btn" class="btn btn-sm btn-ghost">模拟窗关闭</button>
+        <button type="button" id="compact-mock-reset-btn" class="btn btn-sm btn-ghost">待机</button>
+        <button type="button" id="compact-mock-expand-btn" class="btn btn-sm">展开设置 (760×600)</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================================================================
+       V5 Expanded Settings, Glossary & History Shell (760 × 600)
+       ==================================================================== -->
+  <div id="expanded-shell" class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 10V14M9 7V17M13 4V20M17 8V16M21 11V13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Voice2Text_2</h1>
+          <p class="brand-sub">离线专业术语全局语音输入</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <button
+          type="button"
+          id="collapse-window-btn"
+          class="collapse-window-btn"
+          title="收起回 560×230 常驻语音主窗"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 14H10V20M20 10H14V4M10 14L3 21M14 10L21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>收起回主窗</span>
+        </button>
+        <button
+          type="button"
+          id="always-on-top-btn"
+          class="pin-toggle active"
+          aria-pressed="true"
+          title="点击随时开关窗口悬浮置顶（实时生效）"
+        >
+          <svg class="pin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 17V22M8 3H16L15 9L18 12V14H6V12L9 9L8 3Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="always-on-top-label">悬浮置顶 · 开</span>
+        </button>
+        <span id="offline-status-pill" class="status-pill">
+          <span class="dot"></span>
+          <span id="offline-status-text">检查中…</span>
+        </span>
+        <span id="mock-mode-pill" class="status-pill mock mock-only" title="当前为 Mock 演示模式，未连接本地后端">
+          MOCK · 760×600
+        </span>
+        <div class="theme-switch" role="group" aria-label="外观主题">
+          <button type="button" class="theme-btn" data-theme-set="auto">自动</button>
+          <button type="button" class="theme-btn" data-theme-set="light">浅色</button>
+          <button type="button" class="theme-btn" data-theme-set="dark">深色</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Error Retry Banner (shown when live API request fails) -->
+    <div id="global-error-banner" class="notice-banner danger" style="display: none;" role="alert">
+      <div style="flex: 1;">
+        <p class="notice-title">连接本地服务失败</p>
+        <p id="global-error-text" class="notice-text">请确认 Voice2Text_2 后端已启动。</p>
+      </div>
+      <button type="button" id="retry-load-btn" class="btn btn-sm">重试</button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-nav" role="tablist" aria-label="功能分区">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="glossary">
+        专业术语词典
+        <span id="tab-count-glossary" class="tab-count">0</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="history">
+        最近转写记录
+        <span id="tab-count-history" class="tab-count">0</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="settings">
+        快捷键与离线状态
+      </button>
+    </nav>
+
+    <!-- ====================================================================
+         TAB 1: 专业术语词典
+         ==================================================================== -->
+    <section id="panel-glossary" class="tab-panel active" role="tabpanel">
+      <!-- Hotwords Pool -->
+      <div class="surface">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">STT 热词池</h2>
+            <p class="section-desc">注入本地离线语音识别提示词，提升中英混说专业词召回率；<strong>只需添加正确词，离线自动联想同音错词</strong>（支持逗号或回车批量添加，自动去重）。已内置常用中英文模糊词库，此处管理你的专属术语。</p>
+          </div>
+          <div class="section-actions">
+            <span id="dirty-indicator" class="dirty-badge">未保存更改</span>
+            <button type="button" id="save-glossary-btn" class="btn btn-primary">
+              保存并热重载
+            </button>
+          </div>
+        </div>
+
+        <form id="hotword-form" class="hotword-form">
+          <input
+            type="text"
+            id="hotword-input"
+            class="input mono"
+            placeholder="输入专业术语热词，例如：LD600-I, 卡尔曼滤波, pywebview（按 Enter 添加）"
+            autocomplete="off"
+          >
+          <button type="submit" id="add-hotword-btn" class="btn">添加热词</button>
+        </form>
+
+        <div id="hotword-pool" class="hotword-pool" aria-live="polite"></div>
+      </div>
+
+      <!-- V7 Multi-File Offline Document Term Extractor -->
+      <div id="doc-extract-surface" class="surface">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">多文件批量提取专业术语</h2>
+            <p class="section-desc">拖入多个文件，或点击从资源管理器多选（支持文档、PDF、图片和代码），100% 纯离线提取高频专业术语，勾选后一键加入热词池并保存。</p>
+          </div>
+          <div class="section-actions">
+            <span class="l1-tip-badge">只需添加正确词，离线自动联想同音错词</span>
+          </div>
+        </div>
+
+        <input
+          type="file"
+          id="extract-file-input"
+          multiple
+          accept=".txt,.md,.docx,.pdf,.png,.jpg,.jpeg,.bmp,.webp,.py,.cs,.js,.ts,.jsx,.tsx,.json,.yaml,.yml,.tex,.csv,.log,.html,.xml,.ini,.toml"
+          hidden
+        >
+
+        <div
+          id="extract-dropzone"
+          class="extract-dropzone"
+          role="button"
+          tabindex="0"
+          aria-label="拖拽多个文件到此处，或点击选择多个文件"
+        >
+          <span class="extract-dropzone-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <div class="extract-dropzone-copy">
+            <span class="extract-dropzone-title">拖拽多文件到此处，或点击选择多个文件</span>
+            <span class="extract-dropzone-sub">支持 .txt / .md / .docx / .pdf / .png / .jpg / .jpeg / .bmp / .webp / 代码等 · 单次最多 20 个，单文件 ≤ 25 MiB</span>
+          </div>
+        </div>
+
+        <div id="extract-file-list" class="extract-file-list" hidden aria-live="polite">
+          <div class="extract-file-list-head">
+            <span id="extract-file-count" class="extract-file-count">已选 0 个文件</span>
+            <div class="section-actions">
+              <button type="button" id="extract-add-more-btn" class="btn btn-sm btn-ghost">+ 继续追加</button>
+              <button type="button" id="extract-clear-files-btn" class="btn btn-sm btn-ghost">清空列表</button>
+            </div>
+          </div>
+          <div id="extract-file-items" class="extract-file-items"></div>
+        </div>
+
+        <div class="extract-toolbar">
+          <span class="tester-hint">纯离线本地解析 · 自动排除热词池中已有术语 · 二进制文件自动跳过</span>
+          <div class="section-actions">
+            <button type="button" id="extract-sample-btn" class="btn btn-sm btn-ghost mock-only">载入示例文件</button>
+            <button type="button" id="extract-pick-btn" class="btn btn-sm">选择多个文件</button>
+            <button type="button" id="extract-terms-btn" class="btn btn-primary">一键提取术语</button>
+          </div>
+        </div>
+
+        <div id="extract-feedback" class="extract-feedback" hidden role="status" aria-live="polite"></div>
+
+        <div id="extract-results" class="extract-results" hidden aria-live="polite">
+          <div class="extract-results-head">
+            <div class="extract-results-meta">
+              <span id="extract-summary" class="extract-summary">提取到 0 个候选术语</span>
+              <span id="extract-skipped-badge" class="tab-count" hidden></span>
+            </div>
+            <div class="section-actions">
+              <button type="button" id="extract-select-all-btn" class="btn btn-sm btn-ghost">全选</button>
+              <button type="button" id="extract-clear-selection-btn" class="btn btn-sm btn-ghost">清空选择</button>
+            </div>
+          </div>
+
+          <div id="extract-candidates-pool" class="extract-chip-pool" role="group" aria-label="候选专业术语"></div>
+
+          <div class="extract-results-footer">
+            <span class="extract-l1-note">提示：只需添加正确词，离线自动联想同音错词</span>
+            <button type="button" id="extract-apply-btn" class="btn btn-primary">批量加入热词池并保存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deterministic Replacement Rules -->
+      <div class="surface">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">确定性纠错规则表</h2>
+            <p class="section-desc">按顺序将语音识别常见误听词精准替换为目标术语；保存后立即热重载，无需重启。</p>
+          </div>
+          <div class="section-actions">
+            <button type="button" id="add-rule-btn" class="btn">+ 新增规则</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th class="col-wrong">误听错词（多个请用逗号分隔）</th>
+                <th class="col-right">正确专业词</th>
+                <th class="col-case">忽略大小写</th>
+                <th class="col-act">操作</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+        <div id="rules-empty" class="empty-state" style="display: none;">
+          <p class="empty-title">暂无纠错规则</p>
+          <p class="empty-desc">点击右上角「+ 新增规则」，添加常见误听词到专业术语的映射。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: 最近转写记录
+         ==================================================================== -->
+    <section id="panel-history" class="tab-panel" role="tabpanel">
+      <div class="surface">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">最近转写记录</h2>
+            <p class="section-desc">按时间倒序保留最近 30 条本地转写结果，支持一键复制或快速将误听词收入词典。</p>
+          </div>
+          <div class="history-toolbar">
+            <input
+              type="search"
+              id="history-search"
+              class="input history-search"
+              placeholder="搜索历史文本或术语…"
+            >
+            <button type="button" id="refresh-history-btn" class="btn">刷新</button>
+            <button type="button" id="mock-toggle-empty-btn" class="btn btn-ghost btn-sm mock-only">
+              预览空状态
+            </button>
+          </div>
+        </div>
+
+        <div id="history-list" class="history-list"></div>
+        <div id="history-empty" class="empty-state" style="display: none;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <p class="empty-title">暂无转写记录</p>
+          <p class="empty-desc">按住全局快捷键说话，松手后本地离线转写并无损上屏，记录会自动出现在这里。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: 快捷键与离线状态
+         ==================================================================== -->
+    <section id="panel-settings" class="tab-panel" role="tabpanel">
+      <!-- V7 Compact 1-Line Runtime Status Strip (GET /api/runtime) -->
+      <div id="runtime-strip" class="runtime-strip is-ready" role="status" aria-live="polite">
+        <div class="runtime-strip-main">
+          <span class="runtime-strip-status">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="runtime-strip-state">模型已就绪</span>
+          </span>
+          <span class="runtime-strip-sep" aria-hidden="true">·</span>
+          <span id="runtime-strip-engine" class="runtime-strip-item mono">Paraformer-zh</span>
+          <span class="runtime-strip-sep" aria-hidden="true">·</span>
+          <span id="runtime-strip-device" class="runtime-strip-item mono">CPU</span>
+        </div>
+        <div class="runtime-strip-actions">
+          <button type="button" id="mock-toggle-model-btn" class="btn btn-ghost btn-sm mock-only">
+            模拟模型缺失态
+          </button>
+          <button type="button" id="refresh-runtime-btn" class="btn btn-sm">刷新</button>
+        </div>
+      </div>
+
+      <!-- Engine, Mic, Startup & Hotkey Preferences -->
+      <div id="settings-form-surface" class="surface">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">离线引擎与系统设置</h2>
+            <p class="section-desc">所有修改将自动保存到 config/settings.local.yaml 并立即生效。</p>
+          </div>
+          <div class="section-actions">
+            <span
+              id="settings-autosave-status"
+              class="autosave-pill"
+              data-state="idle"
+              role="status"
+              aria-live="polite"
+            >
+              <span class="autosave-dot" aria-hidden="true"></span>
+              <span id="settings-autosave-text">自动保存已开启</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Offline Engine Status Card (Paraformer-zh + CT-Transformer) -->
+        <div class="field">
+          <span class="field-label">离线语音识别引擎 (stt_engine)</span>
+          <div id="engine-status-card" class="engine-status-card is-ready" data-engine="paraformer_zh">
+            <div class="engine-status-head">
+              <div class="engine-status-copy">
+                <div class="engine-status-title-row">
+                  <span class="engine-status-title">Paraformer-zh + CT-Transformer 离线标点</span>
+                  <span class="engine-status-device-tag mono">CPU</span>
+                </div>
+                <p class="engine-status-subtitle">CapsWriter 同款非自回归离线引擎 · 纯 CPU 实时预览，录音结束后一次上屏</p>
+              </div>
+              <div class="engine-status-badges" aria-live="polite">
+                <span id="engine-asr-badge" class="engine-badge engine-status-badge">已就绪</span>
+                <span id="engine-punct-badge" class="engine-badge engine-status-badge">标点已就绪</span>
+              </div>
+            </div>
+
+            <div id="engine-download-action" class="engine-status-actions" hidden>
+              <button
+                type="button"
+                id="engine-download-btn"
+                class="btn btn-primary btn-sm engine-download-btn"
+                data-download-engine="paraformer_zh"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span id="engine-download-btn-text">一键下载离线模型（~280 MB）</span>
+              </button>
+              <span id="engine-download-hint-note" class="engine-download-note">含 Paraformer-zh 识别模型与 CT-Transformer 离线标点模型</span>
+            </div>
+
+            <div id="engine-download-progress" class="engine-download-progress" aria-live="polite">
+              <div class="engine-progress-track">
+                <div id="engine-progress-fill" class="engine-progress-fill" style="width: 0%;"></div>
+              </div>
+              <div class="engine-progress-footer">
+                <span id="engine-progress-text" class="engine-progress-text tabular-nums">准备下载…</span>
+                <button
+                  type="button"
+                  id="engine-download-cancel"
+                  class="engine-download-cancel"
+                  data-cancel-engine="paraformer_zh"
+                >取消</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hotkey (V7 Free-Record) & Microphone Input Device -->
+        <div class="settings-grid" style="margin-top: var(--space-5);">
+          <div class="field">
+            <span class="field-label">全局录音快捷键 (hotkey)</span>
+            <div id="hotkey-recorder" class="hotkey-recorder">
+              <div id="hotkey-display-pill" class="hotkey-pill" aria-live="polite">
+                <span class="hotkey-pill-dot" aria-hidden="true"></span>
+                <span id="hotkey-label-text" class="hotkey-label-text">右 Alt 键</span>
+                <code id="hotkey-code-text" class="hotkey-code-text mono">right_alt</code>
+              </div>
+              <button type="button" id="capture-hotkey-btn" class="btn btn-sm">
+                修改快捷键
+              </button>
+              <button
+                type="button"
+                id="hotkey-mode-btn"
+                class="btn btn-sm hotkey-mode-btn"
+                data-mode="hold"
+                aria-label="快捷键模式：按住，点击切换为点按"
+                aria-pressed="false"
+                title="当前：按住模式（按住说话，松开结束）· 点击切换为点按"
+              >按住</button>
+            </div>
+            <span id="hotkey-help-text" class="field-help">点击「修改快捷键」后可绑定单键、Ctrl/Alt/Shift 组合键或鼠标中键/侧键。</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="setting-input-device">麦克风输入设备 (input_device)</label>
+            <div class="select-with-action">
+              <select id="setting-input-device" class="select">
+                <option value="">跟随系统默认</option>
+              </select>
+              <button type="button" id="refresh-devices-btn" class="btn btn-sm" title="重新枚举本地麦克风设备">
+                刷新设备
+              </button>
+            </div>
+            <span id="device-help-text" class="field-help">默认跟随 Windows 系统当前录音设备，也可手动锁定外接麦克风。</span>
+          </div>
+        </div>
+
+        <!-- V16 Warm Mic Standby Switch (mic_warm_standby) -->
+        <div class="setting-toggle-card" style="margin-top: var(--space-4);">
+          <div class="lock-row">
+            <div>
+              <p class="setting-toggle-title">防吞首字 · 麦克风热预热（推荐）</p>
+              <p class="field-help">保持麦克风极轻热待机并智能回溯按下前最多 1 秒人声，消除按键启动延迟与吞头字；蓝牙耳机听歌党可关闭。</p>
+            </div>
+            <label class="switch" aria-label="防吞首字 · 麦克风热预热（推荐）">
+              <input type="checkbox" id="setting-mic-warm-standby" checked>
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- V5 Streaming Paste Cadence Selector (streaming_paste) -->
+        <div class="field" style="margin-top: var(--space-5);">
+          <span class="field-label">识别节奏</span>
+          <div id="streaming-paste-picker" class="engine-grid" role="radiogroup" aria-label="识别节奏">
+            <button type="button" class="engine-card active" data-streaming="true" role="radio" aria-checked="true">
+              <div class="engine-card-head">
+                <span class="engine-card-title">停顿分段定稿</span>
+                <span class="engine-badge">默认推荐</span>
+              </div>
+              <p class="engine-card-desc">停顿 1.5 秒自动定稿并累积显示，录音结束后一次上屏。</p>
+            </button>
+
+            <button type="button" class="engine-card" data-streaming="false" role="radio" aria-checked="false">
+              <div class="engine-card-head">
+                <span class="engine-card-title">整句停止后一次上屏</span>
+                <span class="engine-badge muted">整句模式</span>
+              </div>
+              <p class="engine-card-desc">录音期间持续预览，结束后识别整段录音并上屏。</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- V5 Optional Cloud Precision Polish / STT (Auto-Fallback to Offline) -->
+        <div id="cloud-collapsible" class="cloud-collapsible" style="margin-top: var(--space-5);">
+          <button
+            type="button"
+            id="cloud-collapsible-toggle"
+            class="cloud-collapsible-head"
+            aria-expanded="false"
+            aria-controls="cloud-collapsible-body"
+          >
+            <div class="cloud-head-copy">
+              <div class="cloud-head-title-row">
+                <span class="setting-toggle-title">可选云端高精度校对（断网自动回退纯离线）</span>
+                <span id="cloud-status-badge" class="engine-badge muted">已关闭 · 纯离线</span>
+              </div>
+              <p class="field-help">默认关闭且零外网请求；开启后若断网、超时（4s）或配置不完整，自动无感回退纯本地离线结果。</p>
+            </div>
+            <svg class="cloud-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div id="cloud-collapsible-body" class="cloud-collapsible-body" hidden>
+            <div class="lock-row cloud-enable-row">
+              <div>
+                <p class="setting-toggle-title">开启云端高精度校对 (cloud_enabled)</p>
+                <p class="field-help">所有密钥仅保存在本地 config/settings.local.yaml，绝不进入 Git。</p>
+              </div>
+              <label class="switch" aria-label="开启云端高精度校对">
+                <input type="checkbox" id="setting-cloud-enabled">
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div id="cloud-fields-group" class="cloud-fields-group">
+              <div class="settings-grid">
+                <div class="field">
+                  <label class="field-label" for="setting-cloud-mode">云端增强模式 (cloud_mode)</label>
+                  <select id="setting-cloud-mode" class="select">
+                    <option value="llm_polish">语义校对 (llm_polish · 轻修错字与标点)</option>
+                    <option value="stt">云端识别 (stt · /audio/transcriptions)</option>
+                  </select>
+                  <span class="field-help">llm_polish 在本地识别与词典后轻修同音错字，不改原意。</span>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="setting-cloud-model">模型名称 (cloud_model)</label>
+                  <input
+                    type="text"
+                    id="setting-cloud-model"
+                    class="input mono"
+                    placeholder="例如：gpt-4o-mini 或 whisper-1"
+                    autocomplete="off"
+                  >
+                  <span class="field-help">填写目标 OpenAI 兼容服务端支持的模型 ID。</span>
+                </div>
+              </div>
+
+              <div class="settings-grid" style="margin-top: var(--space-3);">
+                <div class="field">
+                  <label class="field-label" for="setting-cloud-api-base">API Base URL (cloud_api_base)</label>
+                  <input
+                    type="url"
+                    id="setting-cloud-api-base"
+                    class="input mono"
+                    placeholder="https://api.openai.com/v1"
+                    autocomplete="off"
+                  >
+                  <span class="field-help">支持任意 OpenAI 兼容端点地址。</span>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="setting-cloud-api-key">API Key (cloud_api_key)</label>
+                  <div class="select-with-action">
+                    <input
+                      type="password"
+                      id="setting-cloud-api-key"
+                      class="input mono"
+                      placeholder="sk-..."
+                      autocomplete="new-password"
+                    >
+                    <button
+                      type="button"
+                      id="toggle-cloud-key-btn"
+                      class="btn btn-sm"
+                      aria-label="显示或隐藏 API Key"
+                      title="显示/隐藏 API Key"
+                    >显示</button>
+                  </div>
+                  <span class="field-help">密码框隐藏展示；断网或鉴权失败时自动回退本地离线。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Windows Startup Switch -->
+        <div class="setting-toggle-card" style="margin-top: var(--space-5);">
+          <div class="lock-row">
+            <div>
+              <p class="setting-toggle-title">Windows 开机自动启动</p>
+              <p id="startup-help-text" class="field-help">登录系统后自动启动 Voice2Text_2 小窗口（写入当前用户启动项，无需管理员权限）。</p>
+            </div>
+            <label id="startup-switch-label" class="switch" aria-label="Windows 开机自动启动">
+              <input type="checkbox" id="setting-launch-startup">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Quick-Add Rule Modal (from History) -->
+  <div id="quick-add-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quick-add-title">
+    <div class="modal-dialog">
+      <h3 id="quick-add-title" class="modal-title">将误听词快速加入词典</h3>
+      <div class="field">
+        <label class="field-label" for="qa-wrong">误听错词（多个用逗号分隔）</label>
+        <input type="text" id="qa-wrong" class="input" placeholder="例如：奥卡, 欧卡">
+      </div>
+      <div class="field">
+        <label class="field-label" for="qa-right">正确专业词</label>
+        <input type="text" id="qa-right" class="input mono" placeholder="例如：Orca">
+      </div>
+      <div class="lock-row">
+        <span class="field-label">忽略英文大小写 (case_insensitive)</span>
+        <label class="switch">
+          <input type="checkbox" id="qa-case" checked>
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="qa-cancel" class="btn">取消</button>
+        <button type="button" id="qa-confirm" class="btn btn-primary">加入并热重载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/settings.js"></script>
+</body>
+</html>

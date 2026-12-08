@@ -1,0 +1,8 @@
+# Voice2Text_2 个人专业术语词典（仓库内为空白默认模板）
+# hotwords: 注入本地识别提示词/热词，提升中英混说召回率
+# replacements: 确定性纠错规则，按顺序匹配；case_insensitive 控制英文大小写
+# 个人词条请只保留在本地，不要提交到公开仓库。
+
+hotwords: []
+
+replacements: []

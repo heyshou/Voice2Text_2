@@ -1,0 +1,421 @@
+/* ==========================================================================
+   Voice2Orca Floating Recording Capsule (overlay.html)
+   Designed for transparent pywebview frameless overlay + standalone mock preview
+   ========================================================================== */
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Mock preview canvas (only applied when ?mock=1 or fallback mock mode) */
+body.mock-canvas {
+  background: radial-gradient(circle at 50% 35%, #F2F2EE 0%, #E7E7E2 100%);
+  transition: background var(--dur-base) var(--ease-out);
+}
+
+body.mock-canvas.mock-bg-dark {
+  background: radial-gradient(circle at 50% 35%, #1A1B1F 0%, #111215 100%);
+}
+
+.overlay-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   Capsule Core Container
+   -------------------------------------------------------------------------- */
+.capsule {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--capsule-bg);
+  color: var(--capsule-text);
+  border: 1px solid var(--capsule-border);
+  box-shadow: var(--capsule-shadow), var(--capsule-inner-glow);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transform-origin: center bottom;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    max-width var(--dur-slow) var(--ease-out);
+  will-change: opacity, transform;
+}
+
+/* Idle: silently collapsed */
+.capsule[data-status="idle"] {
+  opacity: 0;
+  transform: translateY(8px) scale(0.95);
+  pointer-events: none;
+}
+
+.capsule[data-status="recording"],
+.capsule[data-status="transcribing"],
+.capsule[data-status="pasted"],
+.capsule[data-status="error"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.capsule[data-status="pasted"] {
+  border-color: rgba(34, 197, 94, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 9px 15px;
+}
+
+.capsule[data-status="error"] {
+  border-color: rgba(248, 113, 113, 0.34);
+  border-radius: var(--radius-lg);
+  padding: 9px 15px;
+}
+
+/* Panels inside capsule */
+.capsule-view {
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.capsule[data-status="recording"] .view-recording,
+.capsule[data-status="transcribing"] .view-transcribing,
+.capsule[data-status="pasted"] .view-pasted,
+.capsule[data-status="error"] .view-error {
+  display: inline-flex;
+}
+
+/* --------------------------------------------------------------------------
+   1. Recording View
+   -------------------------------------------------------------------------- */
+.rec-dot-wrap {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rec-dot-pulse {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--capsule-rec-soft);
+  animation: rec-pulse 1.6s var(--ease-in-out) infinite;
+}
+
+.rec-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--capsule-rec);
+}
+
+@keyframes rec-pulse {
+  0%, 100% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.15;
+  }
+}
+
+.waveform {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 2px;
+}
+
+.wave-bar {
+  width: 2.5px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--capsule-wave);
+  opacity: 0.88;
+  transition: height 75ms linear;
+  will-change: height;
+}
+
+.rec-timer {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--capsule-text-muted);
+  min-width: 38px;
+  text-align: right;
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   2. Transcribing View
+   -------------------------------------------------------------------------- */
+.spinner-ring {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--capsule-text);
+  animation: spin 0.85s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.transcribing-text {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--capsule-text);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  animation: breathe 1.8s var(--ease-in-out) infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+
+/* --------------------------------------------------------------------------
+   3. Pasted View
+   -------------------------------------------------------------------------- */
+.status-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.status-icon.ok {
+  background: var(--capsule-ok-soft);
+  color: var(--capsule-ok);
+}
+
+.status-icon.err {
+  background: var(--capsule-err-soft);
+  color: var(--capsule-err);
+}
+
+.pasted-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pasted-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pasted-text {
+  font-size: var(--text-sm);
+  color: var(--capsule-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 380px;
+}
+
+.pasted-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.pasted-chips:empty {
+  display: none;
+}
+
+.correction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--capsule-chip-bg);
+  border: 1px solid var(--capsule-chip-border);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--capsule-text-muted);
+  white-space: nowrap;
+}
+
+.correction-chip .chip-arrow {
+  opacity: 0.55;
+}
+
+.correction-chip .chip-to {
+  color: var(--capsule-ok);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   4. Error View
+   -------------------------------------------------------------------------- */
+.error-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.error-msg {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--capsule-text);
+  line-height: var(--leading-tight);
+}
+
+.error-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--capsule-err);
+  opacity: 0.9;
+}
+
+/* --------------------------------------------------------------------------
+   Mock Mode Minimal State Bar (Auto-hidden in live backend mode)
+   -------------------------------------------------------------------------- */
+.mock-dock {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100vw - 24px);
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  background: rgba(24, 24, 27, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(12px);
+  color: #E4E4E7;
+  font-size: var(--text-xs);
+  z-index: 50;
+}
+
+body.is-mock .mock-dock {
+  display: inline-flex;
+}
+
+.mock-badge {
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.1);
+  color: #A1A1AA;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin-right: 2px;
+}
+
+.mock-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #D4D4D8;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+  white-space: nowrap;
+}
+
+.mock-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+}
+
+.mock-btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.mock-btn.primary {
+  background: #F4F4F5;
+  color: #18181B;
+  font-weight: 600;
+}
+
+.mock-btn.primary:hover {
+  background: #FFFFFF;
+}
+
+.mock-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 2px;
+}
+
+.mock-idle-hint {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  background: rgba(128, 128, 128, 0.12);
+  pointer-events: none;
+}
+
+body.is-mock[data-current-status="idle"] .mock-idle-hint {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-dot-pulse,
+  .spinner-ring,
+  .transcribing-text {
+    animation: none;
+  }
+  .capsule,
+  .wave-bar {
+    transition: none;
+  }
+}
